@@ -4,18 +4,33 @@
   "description": "DSH plugin for web-assisted learning, local long-term knowledge memory, and safe retrieval.",
   "type": "module",
   "main": "./dsh/index.js",
-  "exports": { ".": "./dsh/index.js", "./core/*": "./core/*.js" },
-  "files": ["dsh", "core", "desktop", "docs", "README.md", "LICENSE"],
+  "exports": {
+    ".": "./dsh/index.js",
+    "./core/*": "./core/*.js"
+  },
+  "files": [
+    "dsh",
+    "core",
+    "desktop",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test",
     "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js",
     "start:desktop": "node desktop/server.js"
   },
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "license": "MIT",
-  "publishConfig": { "access": "public" },
+  "publishConfig": {
+    "access": "public"
+  },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
-    "client": { "inject": ["slots"], "platform": "web", "immediately": true }
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }
