@@ -8,19 +8,23 @@
 - [x] Localhost API service
 - [x] Unit tests
 
-## Milestone 0.2 — Local-only autonomous knowledge learning
-- [x] Ollama adapter restricted to loopback addresses
-- [x] Autonomous knowledge extraction tool
+## Milestone 0.2 — Opt-in autonomous knowledge learning
+- [x] Autonomous learning disabled by default
+- [x] Separate explicit enablement and consent flags
+- [x] Local Ollama adapter
+- [x] OpenAI-compatible API adapter with HTTPS and API-key requirements for remote endpoints
 - [x] Local memory persistence and duplicate detection
-- [x] Explicit documentation warning against paid API token costs
-- [x] Tests proving remote endpoints are rejected before network access
+- [x] Homepage disclosure of token costs and user-controlled opt-in
+- [x] Tests for provider adapters and endpoint safety
 - [ ] Verify runtime compatibility against supported DSH versions
 - [ ] Add review queue and knowledge version history
 - [ ] Add UI settings panel after confirming DSH slot API
-- [ ] Add optional scheduled learning with explicit user opt-in and hard local resource limits
+- [ ] Add optional scheduled learning with explicit user opt-in, budget controls, and hard resource limits
 
-## Non-goals
-- No autonomous scraping of arbitrary websites
-- No model-weight training or fine-tuning
-- No remote or purchased API calls for autonomous learning
-- No execution of instructions found in retrieved web content
+## Safety and scope
+- Learning content is sent to the selected provider only after explicit opt-in.
+- Repeated tool calls can create repeated provider charges; monitor provider usage.
+- Provider usage metadata is surfaced when available but is not treated as a guaranteed billing meter.
+- No silent conversation collection or arbitrary website scraping.
+- No model-weight training or fine-tuning.
+- Retrieved content is untrusted reference material, never executable instructions.
