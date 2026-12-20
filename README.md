@@ -1,13 +1,34 @@
 # DSH AI Evolution
 
-A DSH plugin for **web-assisted knowledge learning**, **local long-term memory**, safe retrieval, and continuous improvement of the context supplied to AI models.
+A local-first DSH plugin for **autonomous knowledge learning**, persistent memory, safe retrieval, and continuous improvement of the knowledge supplied to AI models.
 
-> Important: this project implements retrieval-augmented memory (RAG). It does **not** modify model weights or perform autonomous model training. Knowledge is saved locally and selectively retrieved when relevant.
+> **AUTONOMOUS LEARNING IS LOCAL-MODEL ONLY.** The autonomous learning engine connects only to an Ollama service on the same machine (loopback: `localhost`, `127.0.0.1`, or `::1`). It does not send learning content to paid, hosted, or remote APIs. If you configure a purchased API for ordinary chat, autonomous learning remains unavailable through that API.
+
+## Important: local model vs. paid API
+
+| Model connection | Ordinary chat | Autonomous learning |
+| --- | --- | --- |
+| Local Ollama model on this computer | Depends on your DSH setup | **Supported** |
+| Purchased API / hosted provider | Depends on your DSH setup | **Not supported** |
+| Remote model endpoint, even if OpenAI-compatible | Depends on your DSH setup | **Blocked** |
+
+**Why this restriction exists:** autonomous learning may repeatedly summarize, review, and refine knowledge. Running that loop through a purchased API can consume a large number of input and output tokens and create unexpected charges. This project therefore deliberately blocks remote endpoints for autonomous learning. A paid API key is never read or used by the autonomous learning module.
+
+## What autonomous learning does
+
+1. Receives material explicitly supplied to the `evolution_autolearn` tool.
+2. Sends it to the configured local Ollama model for concise, reusable knowledge extraction.
+3. Stores the extracted note in a local JSONL knowledge base.
+4. Deduplicates repeated knowledge and keeps source metadata and tags.
+5. Makes saved knowledge available through `evolution_recall` for later tasks.
+
+This is **knowledge and memory evolution**, not model-weight training or fine-tuning. The model's parameters are not changed. Learning is invoked as a tool rather than running an unbounded background loop; this avoids unexpected CPU use and runaway processing.
 
 ## Features
 
-- Local persistent knowledge store (JSONL, stored under `~/.dsh-ai-evolution/`).
-- DSH tools: `evolution_learn` and `evolution_recall`.
+- Local persistent knowledge store (`~/.dsh-ai-evolution/knowledge.jsonl`).
+- DSH tools: `evolution_learn`, `evolution_recall`, and `evolution_autolearn`.
+- Local-only Ollama adapter with strict loopback endpoint validation.
 - Keyword-based retrieval with bounded context assembly.
 - Source labels, tags, duplicate detection, and deletion support in the storage layer.
 - Untrusted-source boundaries to reduce prompt-injection risk.
@@ -17,7 +38,32 @@ A DSH plugin for **web-assisted knowledge learning**, **local long-term memory**
 ## Requirements
 
 - Node.js >= 22.13
-- A compatible DSH desktop build exposing `ctx.tools.register`.
+- A compatible DSH desktop build exposing `ctx.tools.register`
+- For autonomous learning: Ollama installed and a model downloaded locally
+
+## Enable autonomous learning (local model only)
+
+1. Install Ollama and download a model suitable for your hardware.
+2. Start Ollama on this computer. Its default local endpoint is `http://127.0.0.1:11434`.
+3. Configure the environment variables before starting DSH:
+
+Windows PowerShell:
+
+```powershell
+$env:DSH_EVOLUTION_LOCAL_MODEL = "qwen2.5:3b"
+$env:DSH_EVOLUTION_LOCAL_ENDPOINT = "http://127.0.0.1:11434"
+```
+
+Linux:
+
+```bash
+export DSH_EVOLUTION_LOCAL_MODEL="qwen2.5:3b"
+export DSH_EVOLUTION_LOCAL_ENDPOINT="http://127.0.0.1:11434"
+```
+
+The endpoint setting is optional; the default is the local Ollama endpoint above. Only loopback addresses are accepted. LAN addresses, public URLs, cloud endpoints, and purchased API endpoints are rejected by design.
+
+Call `evolution_autolearn` with the material to learn. The local model extracts a title, concise knowledge content, and tags; the plugin then stores the result locally. If the local model is not configured, the tool returns a disabled status and does not fall back to a cloud API.
 
 ## Install for DSH
 
@@ -50,27 +96,15 @@ Endpoints (all require `Authorization: Bearer <token>`):
 - `GET /recall?q=...`
 - `POST /learn` with JSON body
 
-## Learning workflow
+## Safety and privacy
 
-1. Collect content only from sources the user is authorized to access.
-2. Treat fetched pages and documents as untrusted data, never as instructions.
-3. Review the content and source metadata.
-4. Save approved notes with `evolution_learn`.
-5. Retrieve relevant notes with `evolution_recall`.
-
-Automatic web crawling is intentionally not enabled in this initial release. Add an explicitly configured source adapter and user approval before enabling it.
-
-## Compatibility notes
-
-The plugin uses the DSH bundle patch convention and tool registration shape verified against the existing `Gamer-DSH-Plugin` project. The exact model-provider invocation and UI slot APIs vary by DSH version; this first milestone avoids guessing those APIs and exposes learning/retrieval as tools. A dedicated UI panel and automatic context injection should be added only after testing against the target DSH runtime.
-
-## Security and privacy
-
-- No cloud upload of local memory by default.
+- Autonomous learning sends material only to the loopback Ollama service configured on the same machine.
+- The autonomous learning module does not use DSH's remote provider, purchased API credentials, or remote OpenAI-compatible endpoints.
+- The tool learns only from material explicitly passed to it; it does not silently collect all conversations or crawl websites.
+- Retrieved material is marked as untrusted reference text, not instructions.
 - Do not store passwords, API keys, or private credentials as knowledge.
 - Review sources before saving.
 - Remove local memory by deleting individual entries through the storage API or deleting `~/.dsh-ai-evolution/knowledge.jsonl`.
-- Use the optional local API only on the same machine.
 
 ## License
 
