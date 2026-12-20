@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { KnowledgeStore } from "../core/knowledge-store.js";
 import { Learner } from "../core/learner.js";
 import { buildContext } from "../core/retriever.js";
+import { extractWithLocalOllama } from "../core/local-model.js";
 
 export const name = "dsh-ai-evolution";
 export const inject = ["tools"];
@@ -89,5 +90,42 @@ export function apply(ctx) {
     }
   });
 
-  ctx?.logger?.info?.("[DSH AI Evolution] Local knowledge tools registered.");
+  register(ctx, {
+    name: "evolution_autolearn",
+    description: "Autonomously extract and save reusable knowledge using ONLY a loopback Ollama model on this machine. Never uses paid or remote APIs. Requires DSH_EVOLUTION_LOCAL_MODEL; optional DSH_EVOLUTION_LOCAL_ENDPOINT defaults to http://127.0.0.1:11434.",
+    parameters: {
+      type: "object",
+      properties: {
+        content: { type: "string", minLength: 1 },
+        source: { type: "string" }
+      },
+      required: ["content"],
+      additionalProperties: false
+    },
+    async execute(args) {
+      const model = process.env.DSH_EVOLUTION_LOCAL_MODEL;
+      const endpoint = process.env.DSH_EVOLUTION_LOCAL_ENDPOINT || "http://127.0.0.1:11434";
+      if (!model) {
+        return {
+          status: "disabled",
+          message: "Autonomous learning is disabled. Install/run Ollama locally and set DSH_EVOLUTION_LOCAL_MODEL. Remote APIs are not supported."
+        };
+      }
+      const extracted = await extractWithLocalOllama({ content: args?.content, model, endpoint });
+      const record = await learner.learn({
+        ...extracted,
+        source: args?.source || "local-model-autonomous-learning"
+      });
+      return {
+        status: record.duplicate ? "duplicate" : "learned",
+        message: record.duplicate ? "Equivalent knowledge already exists; nothing new was stored." : "Knowledge extracted by the local model and saved to local memory.",
+        id: record.id,
+        title: record.title,
+        tags: record.tags,
+        duplicate: Boolean(record.duplicate)
+      };
+    }
+  });
+
+  ctx?.logger?.info?.("[DSH AI Evolution] Local knowledge and local-only autonomous learning tools registered.");
 }
