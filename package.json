@@ -14,7 +14,7 @@
     "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/learner.js && node --check core/local-model.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js"
   },
   "engines": { "node": ">=22.13" },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "publishConfig": { "access": "public" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "repository": { "type": "git", "url": "https://github.com/sususgh/DSH-AI-Evolution.git" },
