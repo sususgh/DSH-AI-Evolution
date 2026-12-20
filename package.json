@@ -1,7 +1,7 @@
 {
   "name": "@sususgh/dsh-ai-evolution",
   "version": "0.1.0",
-  "description": "DSH plugin for web-assisted learning, local long-term knowledge memory, and safe retrieval.",
+  "description": "DSH plugin for local-only autonomous knowledge learning, long-term memory, and safe retrieval.",
   "type": "module",
   "main": "./dsh/index.js",
   "exports": {
@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js",
+    "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/learner.js && node --check core/local-model.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js",
     "start:desktop": "node desktop/server.js"
   },
   "engines": {
