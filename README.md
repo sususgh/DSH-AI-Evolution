@@ -70,7 +70,7 @@ Linux:
 
 ```bash
 export DSH_EVOLUTION_MODEL_PROVIDER="openai-compatible"
-export DSH_EVOLUTION_MODEL = "your-model-name"
+export DSH_EVOLUTION_MODEL="your-model-name"
 export DSH_EVOLUTION_MODEL_ENDPOINT="https://api.example.com/v1"
 export DSH_EVOLUTION_API_KEY="your-api-key"
 export DSH_EVOLUTION_AUTONOMOUS_CONSENT="true"
