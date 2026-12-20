@@ -1,53 +1,24 @@
 {
   "name": "@sususgh/dsh-ai-evolution",
   "version": "0.1.0",
-  "description": "DSH plugin for web-assisted learning, local long-term knowledge memory, and safe retrieval.",
+  "description": "DSH plugin for opt-in autonomous knowledge learning, local long-term memory, and safe retrieval.",
   "type": "module",
   "main": "./dsh/index.js",
   "exports": {
     ".": "./dsh/index.js",
     "./core/*": "./core/*.js"
   },
-  "files": [
-    "dsh",
-    "core",
-    "desktop",
-    "docs",
-    "README.md",
-    "LICENSE",
-    "cordis.patch.yml"
-  ],
+  "files": ["dsh", "core", "desktop", "docs", "README.md", "LICENSE", "cordis.patch.yml"],
   "scripts": {
     "test": "node --test",
-    "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js",
-    "start:desktop": "node desktop/server.js"
+    "check": "node --check dsh/index.js && node --check core/knowledge-store.js && node --check core/learner.js && node --check core/local-model.js && node --check core/retriever.js && node --check core/safety.js && node --check desktop/server.js"
   },
-  "engines": {
-    "node": ">=22.13"
-  },
+  "engines": { "node": ">=22.13" },
   "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
-  "dsh": {
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/sususgh/DSH-AI-Evolution.git"
-  },
+  "publishConfig": { "access": "public" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "repository": { "type": "git", "url": "https://github.com/sususgh/DSH-AI-Evolution.git" },
   "homepage": "https://github.com/sususgh/DSH-AI-Evolution#readme",
-  "bugs": {
-    "url": "https://github.com/sususgh/DSH-AI-Evolution/issues"
-  },
-  "keywords": [
-    "dsh",
-    "deepseek",
-    "ai",
-    "knowledge-memory",
-    "rag",
-    "local-first"
-  ]
+  "bugs": { "url": "https://github.com/sususgh/DSH-AI-Evolution/issues" },
+  "keywords": ["dsh", "deepseek", "ai", "knowledge-memory", "rag", "autonomous-learning", "local-first"]
 }
