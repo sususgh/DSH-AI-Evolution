@@ -28,31 +28,23 @@ test("safety helpers isolate reference text and reject remote origins", () => {
   assert.match(redactSecrets("api_key=abc123"), /REDACTED/);
 });
 
-
-test("autonomous learning accepts only a loopback Ollama endpoint", async () => {
-  const { assertLocalModelEndpoint, extractWithLocalOllama } = await import("../core/local-model.js");
-  assert.equal(assertLocalModelEndpoint("http://127.0.0.1:11434").hostname, "127.0.0.1");
-  assert.throws(() => assertLocalModelEndpoint("https://api.example.com"), /LOOPBACK_LOCAL_MODEL/);
-  assert.throws(() => assertLocalModelEndpoint("http://192.168.1.20:11434"), /LOOPBACK_LOCAL_MODEL/);
-
+test("configured local Ollama adapter extracts structured knowledge", async () => {
+  const { extractWithConfiguredModel } = await import("../core/local-model.js");
   let requestUrl;
-  const result = await extractWithLocalOllama({
+  const result = await extractWithConfiguredModel({
     content: "The project stores knowledge in a local JSONL file.",
     model: "test-local-model",
+    provider: "ollama",
+    endpoint: "http://127.0.0.1:11434",
     fetchImpl: async (url, options) => {
       requestUrl = String(url);
       const body = JSON.parse(options.body);
       assert.equal(body.model, "test-local-model");
       assert.equal(body.stream, false);
       assert.match(body.prompt, /untrusted_reference/);
-      return {
-        ok: true,
-        json: async () => ({ response: JSON.stringify({
-          title: "Local JSONL knowledge",
-          content: "Knowledge is stored in a local JSONL file.",
-          tags: ["storage", "local"]
-        }) })
-      };
+      return { ok: true, json: async () => ({ response: JSON.stringify({
+        title: "Local JSONL knowledge", content: "Knowledge is stored in a local JSONL file.", tags: ["storage", "local"]
+      }) }) };
     }
   });
   assert.equal(requestUrl, "http://127.0.0.1:11434/api/generate");
@@ -60,17 +52,35 @@ test("autonomous learning accepts only a loopback Ollama endpoint", async () => 
   assert.deepEqual(result.tags, ["storage", "local"]);
 });
 
-test("autonomous learning never calls a remote endpoint", async () => {
-  const { extractWithLocalOllama } = await import("../core/local-model.js");
-  let called = false;
-  await assert.rejects(
-    extractWithLocalOllama({
-      content: "example",
-      model: "test",
-      endpoint: "https://paid-api.example/v1",
-      fetchImpl: async () => { called = true; }
-    }),
-    /LOOPBACK_LOCAL_MODEL/
-  );
-  assert.equal(called, false);
+test("OpenAI-compatible adapter sends authorization and parses usage", async () => {
+  const { extractWithConfiguredModel } = await import("../core/local-model.js");
+  let requestUrl;
+  const result = await extractWithConfiguredModel({
+    content: "Facts are stored locally.",
+    model: "test-model",
+    endpoint: "https://api.example.com/v1",
+    apiKey: "test-secret",
+    fetchImpl: async (url, options) => {
+      requestUrl = String(url);
+      assert.equal(options.headers.authorization, "Bearer test-secret");
+      const body = JSON.parse(options.body);
+      assert.equal(body.model, "test-model");
+      assert.equal(body.stream, false);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({
+        title: "Storage", content: "Facts are stored locally.", tags: ["memory"]
+      }) } }], usage: { total_tokens: 42 } }) };
+    }
+  });
+  assert.equal(requestUrl, "https://api.example.com/v1/chat/completions");
+  assert.equal(result.usage.total_tokens, 42);
+});
+
+test("remote endpoints require HTTPS and API keys", async () => {
+  const { extractWithConfiguredModel } = await import("../core/local-model.js");
+  await assert.rejects(extractWithConfiguredModel({
+    content: "x", model: "m", endpoint: "http://api.example.com/v1", apiKey: "secret"
+  }), /REMOTE_MODEL_REQUIRES_HTTPS/);
+  await assert.rejects(extractWithConfiguredModel({
+    content: "x", model: "m", endpoint: "https://api.example.com/v1"
+  }), /REMOTE_MODEL_API_KEY_REQUIRED/);
 });
