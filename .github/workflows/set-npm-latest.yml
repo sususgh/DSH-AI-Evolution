@@ -1,0 +1,28 @@
+name: Set npm latest tag
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/set-npm-latest.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dist-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+      - name: Point latest to the repaired release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::Missing repository secret NPM_TOKEN."
+            exit 1
+          fi
+          npm dist-tag add @sususgh/dsh-ai-evolution@0.1.3 latest
