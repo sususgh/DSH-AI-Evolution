@@ -1,6 +1,6 @@
 {
   "name": "@sususgh/dsh-ai-evolution",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DSH plugin for opt-in autonomous knowledge learning, local long-term memory, and safe retrieval.",
   "type": "module",
   "main": "./dsh/index.js",
