@@ -109,12 +109,21 @@ This is **knowledge and memory evolution**, not model-weight training or fine-tu
 
 ## Install for DSH
 
-1. Open DSH desktop.
-2. Open **Plugins → Add plugin**.
-3. Enter `@sususgh/dsh-ai-evolution`.
-4. Install and restart/reload plugins if requested.
+Install the published npm bundle into the profile you use:
 
-The GitHub repository URL is for source browsing; the npm package name is the plugin installation identifier.
+```bash
+dsh plugin add @sususgh/dsh-ai-evolution
+```
+
+If you use a named profile (for example, `web`), target it explicitly:
+
+```bash
+dsh plugin --profile web add @sususgh/dsh-ai-evolution
+```
+
+The package includes a DSH bundle patch that inserts and activates the plugin row. After installation, restart the profile if it is already running. The GitHub repository URL is for source browsing; the npm package name is the installation identifier.
+
+**Prerequisites:** use a DSH release compatible with the plugin runtime and Node.js `>=22.13`. The DSH plugin command delegates package installation to pnpm, so make sure the `dsh` CLI and pnpm are available in your environment.
 
 ## Local development
 
